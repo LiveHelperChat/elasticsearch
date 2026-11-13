@@ -291,19 +291,6 @@
 
                         <div class="col-md-2">
                             <div class="form-group">
-                                <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bracket/lists/filter','Sort');?></label>
-                                <select name="sort_chat" class="form-control form-control-sm">
-                                    <option value="desc" <?php ($input->sort_chat == 'desc' || $input->sort_chat == '') ? print 'selected="selected"' : null?> >From new to old</option>
-                                    <option value="asc" <?php $input->sort_chat == 'asc' ? print 'selected="selected"' : null?> >From old to new</option>
-                                    <option value="relevance" <?php ($input->sort_chat == 'relevance') ? print 'selected="selected"' : null?> >Relevance</option>
-                                    <option value="lastupdatedesc" <?php if ($input->sort_chat == 'lastupdatedesc') : ?>selected="selected"<?php endif; ?> ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('pagelayout/pagelayout','Newest replies first');?></option>
-                                    <option value="lastupdateasc" <?php if ($input->sort_chat == 'lastupdateasc') : ?>selected="selected"<?php endif; ?> ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('pagelayout/pagelayout','Oldest replies first');?></option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="col-md-2">
-                            <div class="form-group">
                                 <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bracket/lists/filter','Conversation status');?></label>
                                 <?php echo erLhcoreClassRenderHelper::renderMultiDropdown( array (
                                     'input_name'     => 'status_conv_id[]',
@@ -486,6 +473,14 @@
 
     <div class="btn-group" role="group" aria-label="...">
         <input type="submit" name="doSearchSubmit" class="btn btn-primary btn-sm" value="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Search');?>" />
+
+        <select name="sort_chat" class="form-control-sm rounded-0 border-secondary border-end-0" onchange="this.form.submit()">
+            <option value="desc" <?php ($input->sort_chat == 'desc' || $input->sort_chat == '') ? print 'selected="selected"' : null?> ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bracket/lists/filter','From new to old');?></option>
+            <option value="asc" <?php $input->sort_chat == 'asc' ? print 'selected="selected"' : null?> ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bracket/lists/filter','From old to new');?></option>
+            <option value="relevance" <?php ($input->sort_chat == 'relevance') ? print 'selected="selected"' : null?> ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('bracket/lists/filter','Relevance');?></option>
+            <option value="lastupdatedesc" <?php if ($input->sort_chat == 'lastupdatedesc') : ?>selected="selected"<?php endif; ?> ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('pagelayout/pagelayout','Newest replies first');?></option>
+            <option value="lastupdateasc" <?php if ($input->sort_chat == 'lastupdateasc') : ?>selected="selected"<?php endif; ?> ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('pagelayout/pagelayout','Oldest replies first');?></option>
+        </select>
 
         <select name="ipp" class="form-control-sm rounded-0 border-secondary" onchange="this.form.submit()">
             <option value="20" <?php if ($input->ipp == 40) : ?>selected="selected"<?php endif; ?> ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','20 items per page');?></option>

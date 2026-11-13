@@ -891,16 +891,40 @@ class RestAPIValidator
 
         \erLhcoreClassChatEventDispatcher::getInstance()->dispatch('elasticsearch.mailsearchexecute',array('sparams' => & $sparams, 'filter' => $filterParams));
 
+        // Each Elasticsearch document is a message. Conversation sort options therefore
+        // always keep messages of a conversation together, newest message first.
+        // Message ID is stored as the Elasticsearch `_id` only (it is not a sortable field),
+        // so the message creation time is used as the message level sort.
         if ($filterParams['input_form']->sort_chat == 'asc') {
-            $sort = array('conversation_id' => array('order' => 'asc'));
+            $sortField = 'conversation_id';
+            $sortOrder = 'asc';
         } elseif ($filterParams['input_form']->sort_chat == 'lastupdateasc') {
-            $sort = array('time' => array('order' => 'asc'));
+            $sortField = 'time';
+            $sortOrder = 'asc';
         } elseif ($filterParams['input_form']->sort_chat == 'lastupdatedesc') {
-            $sort = array('time' => array('order' => 'desc'));
+            $sortField = 'time';
+            $sortOrder = 'desc';
         } elseif ($filterParams['input_form']->sort_chat == 'relevance') {
-            $sort = array('_score' => array('order' => 'desc'));
+            $sortField = '_score';
+            $sortOrder = 'desc';
         } else {
-            $sort = array('conversation_id' => array('order' => 'desc'));
+            $sortField = 'conversation_id';
+            $sortOrder = 'desc';
+        }
+
+        $sort = array();
+
+        if ($sortField == 'conversation_id') {
+            $sort[] = array('conversation_id' => array('order' => $sortOrder));
+            $sort[] = array('ctime' => array('order' => 'desc'));
+        } elseif ($sortField == '_score') {
+            $sort[] = array('_score' => array('order' => 'desc'));
+            $sort[] = array('conversation_id' => array('order' => 'desc'));
+            $sort[] = array('ctime' => array('order' => 'desc'));
+        } else {
+            $sort[] = array('time' => array('order' => $sortOrder));
+            $sort[] = array('conversation_id' => array('order' => $sortOrder));
+            $sort[] = array('ctime' => array('order' => $sortOrder));
         }
 
         $append = \erLhcoreClassSearchHandler::getURLAppendFromInput($filterParams['input_form'],false,[],['keyword']);
