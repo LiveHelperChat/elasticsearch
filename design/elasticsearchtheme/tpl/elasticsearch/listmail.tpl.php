@@ -108,20 +108,9 @@
                                     <?php echo erLhcoreClassDesign::shrt(($item->from_name == $item->from_address && !erLhcoreClassUser::instance()->hasAccessTo('lhmailconv','mail_see_unhidden_email') ? \LiveHelperChat\Helpers\Anonymizer::maskEmail($item->from_name) : $item->from_name) . ' ✉︎ ' . (erLhcoreClassUser::instance()->hasAccessTo('lhmailconv','mail_see_unhidden_email') ? $item->from_address : \LiveHelperChat\Helpers\Anonymizer::maskEmail($item->from_address)),30); ?>
                                 </td>
                                 <td ng-non-bindable>
-                                    <?php if (isset($item->meta_data['highlight'])) : ?>
+                                    <?php if (!$maskVisitorEmail && isset($item->meta_data['highlight'])) : ?>
                                         <a class="abbr-list-general action-image preview-list preview-item-<?php echo $item->conversation_id?>" data-keyword="<?php echo htmlspecialchars($input->keyword)?>" href="#!#es-highlight-mail-<?php echo $item->id?>" onclick="lhc.previewMail(<?php echo $item->conversation_id?>,this);">
-                                        <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
-                                            $fieldMaskParams = null;
-                                            if ($maskVisitorEmail) {
-                                                $fieldMaskParams = $maskParams;
-                                                if ($field == 'caption_op' || $field == 'caption_ocr_op') {
-                                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_OPERATOR_EMAIL;
-                                                } elseif ($field == 'caption_user' || $field == 'caption_ocr_user') {
-                                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_EMAIL;
-                                                }
-                                            }
-                                            $highlightText = erLhcoreClassElasticSearchView::renderHighlight($fields, $fieldMaskParams);
-                                        ?>
+                                        <?php foreach ($item->meta_data['highlight'] as $field => $fields) : $highlightText = "➤".erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n➤",$fields)))); ?>
                                                 <div>
                                                     <?php if ($field == 'subject') : ?>
                                                         <i class="fw-bold"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','Subject');?>:</i>

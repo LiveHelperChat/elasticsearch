@@ -77,13 +77,10 @@
                                 <span class="text-muted fs11 ms-1" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists','Messages count');?>"><span class="material-icons">message</span><?php echo (int)$chat->all_msg_count?></span>
                             </td>
                             <td ng-non-bindable>
-                                <?php if (isset($item->meta_data['highlight'])) : ?>
+                                <?php if (!$maskVisitorChat && isset($item->meta_data['highlight'])) : ?>
                                 <a class="abbr-list-general action-image preview-list preview-item-<?php echo $item->chat_id?>" data-keyword="<?php echo htmlspecialchars($input->keyword)?>" href="#!#es-highlight-chat-<?php echo $item->chat_id?>" onclick="<?php if ($chatArchivePreview == true) : ?>lhc.previewChatArchive(<?php echo $itemsArchive[$item->chat_id]['archive_id']?>,<?php echo $item->chat_id?>,this)<?php else : ?>lhc.previewChat(<?php echo $item->chat_id?>,this)<?php endif;?>">
                                     <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
-                                        $fieldMaskParams = ($maskVisitorChat && !in_array($field, array('msg_system', 'msg_bot', 'msg_operator', 'caption_op', 'caption_ocr_op')))
-                                            ? array('dep_id' => $item->dep_id, 'type' => \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_TO_OPERATOR)
-                                            : null;
-                                        $highlightText = erLhcoreClassElasticSearchView::renderHighlight($fields, $fieldMaskParams); ?>
+                                        $highlightText = "➤" . erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n➤", $fields )))); ?>
                                         <div>
                                             <?php if ($field == 'msg_system') : ?>
                                                 <i class="fw-bold">System:</i>

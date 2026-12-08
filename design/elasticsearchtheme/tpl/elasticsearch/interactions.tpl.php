@@ -65,21 +65,10 @@
                                 <?php endif; ?>
                             </td>
                             <td ng-non-bindable>
-                                <?php if (isset($item->meta_data['highlight'])) : ?>
+                                <?php if (isset($item->meta_data['highlight']) && !(($item instanceof erLhcoreClassModelESMail && $maskVisitorEmail) || ($item instanceof erLhcoreClassModelESChat && $maskVisitorChat))) : ?>
                                     <div class="abbr-list-general action-image">
                                         <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
-                                            $fieldMaskParams = null;
-                                            if ($item instanceof erLhcoreClassModelESMail && $maskVisitorEmail) {
-                                                $fieldMaskParams = $mailMaskParams;
-                                                if ($field == 'caption_op' || $field == 'caption_ocr_op') {
-                                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_OPERATOR_EMAIL;
-                                                } elseif ($field == 'caption_user' || $field == 'caption_ocr_user') {
-                                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_EMAIL;
-                                                }
-                                            } elseif ($item instanceof erLhcoreClassModelESChat && $maskVisitorChat && !in_array($field, array('msg_system', 'msg_bot', 'msg_operator', 'caption_op', 'caption_ocr_op'))) {
-                                                $fieldMaskParams = array('dep_id' => $item->dep_id, 'type' => \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_TO_OPERATOR);
-                                            }
-                                            $highlightText = erLhcoreClassElasticSearchView::renderHighlight($fields, $fieldMaskParams, "\n", ""); ?>
+                                            $highlightText = erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n",$fields)))); ?>
                                             <div>
                                                 <?php if ($field == 'msg_system') : ?>
                                                     <i>System:</i>
