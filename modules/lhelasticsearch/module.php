@@ -280,7 +280,7 @@ $ViewList['getmapping'] = array(
 $ViewList['listmsg'] = array(
     'params' => array('chat_id'),
     'uparams' => array(),
-    'functions' => array('use')
+    'functions' => array('listmsg')
 );
 
 $ViewList['elastic'] = array(
@@ -380,5 +380,6 @@ $ViewList['deletevector'] = array(
 );
 
 $FunctionList['use'] = array('explain' => 'Allow operator to use Elastic Search module');
+$FunctionList['listmsg'] = array('explain' => 'Allow operator to use messages list tab in Elastic Search');
 $FunctionList['delete'] = array('explain' => 'Allow operator to delete permanently mail records');
 $FunctionList['configure'] = array('explain' => 'Allow operator to configure Elastic Search module');

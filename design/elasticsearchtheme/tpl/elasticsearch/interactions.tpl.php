@@ -19,7 +19,11 @@
         <div role="tabpanel" class="tab-pane active" id="chats">
             <?php include(erLhcoreClassDesign::designtpl('elasticsearch/parts/filter_interactions.tpl.php')); ?>
 
-            <?php if (isset($pages) && $pages->items_total > 0): ?>
+            <?php if (isset($pages) && $pages->items_total > 0):
+                $guardrailsEnabled = (int)erLhcoreClassModelChatConfig::fetch('guardrails_enabled')->current_value == 1;
+                $maskVisitorChat = $guardrailsEnabled && !erLhcoreClassUser::instance()->hasAccessTo('lhchat', 'see_sensitive_information');
+                $maskVisitorEmail = $guardrailsEnabled && !erLhcoreClassUser::instance()->hasAccessTo('lhmailconv', 'see_sensitive_information');
+            ?>
                 <table class="table table-sm mt-1 list-links">
                     <thead>
                     <tr>
@@ -30,6 +34,18 @@
                     </tr>
                     </thead>
                     <?php foreach ($items as $item) : ?>
+                        <?php
+                            $mailMaskParams = null;
+                            if ($item instanceof erLhcoreClassModelESMail && $maskVisitorEmail) {
+                                $mailMaskParams = [
+                                    'dep_id' => $item->dep_id,
+                                    'type' => $item->response_type == erLhcoreClassModelMailconvMessage::RESPONSE_INTERNAL
+                                        ? \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_OPERATOR_EMAIL
+                                        : \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_EMAIL
+                                ];
+                                $item->subject = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::maskMessage($item->subject, $mailMaskParams);
+                            }
+                        ?>
                         <tr>
                             <td nowrap="nowrap">
                                 <?php if ($item instanceof erLhcoreClassModelESChat) : ?>
@@ -52,7 +68,18 @@
                                 <?php if (isset($item->meta_data['highlight'])) : ?>
                                     <div class="abbr-list-general action-image">
                                         <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
-                                            $highlightText = erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n",$fields)))); ?>
+                                            $fieldMaskParams = null;
+                                            if ($item instanceof erLhcoreClassModelESMail && $maskVisitorEmail) {
+                                                $fieldMaskParams = $mailMaskParams;
+                                                if ($field == 'caption_op' || $field == 'caption_ocr_op') {
+                                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_OPERATOR_EMAIL;
+                                                } elseif ($field == 'caption_user' || $field == 'caption_ocr_user') {
+                                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_EMAIL;
+                                                }
+                                            } elseif ($item instanceof erLhcoreClassModelESChat && $maskVisitorChat && !in_array($field, array('msg_system', 'msg_bot', 'msg_operator', 'caption_op', 'caption_ocr_op'))) {
+                                                $fieldMaskParams = array('dep_id' => $item->dep_id, 'type' => \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_TO_OPERATOR);
+                                            }
+                                            $highlightText = erLhcoreClassElasticSearchView::renderHighlight($fields, $fieldMaskParams, "\n", ""); ?>
                                             <div>
                                                 <?php if ($field == 'msg_system') : ?>
                                                     <i>System:</i>

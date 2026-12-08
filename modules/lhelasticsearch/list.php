@@ -1,10 +1,12 @@
 <?php
 $tpl = erLhcoreClassTemplate::getInstance('elasticsearch/list.tpl.php');
 
-$validTabs = array('chats','messages');
+$canListMsg = $currentUser->hasAccessTo('lhelasticsearch', 'listmsg');
+$validTabs = $canListMsg ? array('chats','messages') : array('chats');
 
 $tab = (isset($Params['user_parameters_unordered']['tab']) && in_array($Params['user_parameters_unordered']['tab'], $validTabs)) ? $Params['user_parameters_unordered']['tab'] : "chats";
 $tpl->set('tab', $tab);
+$tpl->set('can_list_msg', $canListMsg);
 
 if (isset(erLhcoreClassModule::getExtensionInstance('erLhcoreClassExtensionElasticsearch')->settings['columns'])) {
     $urlCfgDefault = ezcUrlConfiguration::getInstance();

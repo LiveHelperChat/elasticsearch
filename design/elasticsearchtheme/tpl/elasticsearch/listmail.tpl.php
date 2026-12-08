@@ -19,7 +19,7 @@
         <div role="tabpanel" class="tab-pane active" id="chats">
             <?php include(erLhcoreClassDesign::designtpl('elasticsearch/parts/filter_mail.tpl.php')); ?>
 
-                <?php if (isset($pages) && $pages->items_total > 0): $can_delete = erLhcoreClassUser::instance()->hasAccessTo('lhelasticsearch','delete'); ?>
+                <?php if (isset($pages) && $pages->items_total > 0): $can_delete = erLhcoreClassUser::instance()->hasAccessTo('lhelasticsearch','delete'); $maskVisitorEmail = (int)erLhcoreClassModelChatConfig::fetch('guardrails_enabled')->current_value == 1 && !erLhcoreClassUser::instance()->hasAccessTo('lhmailconv', 'see_sensitive_information'); ?>
                     <form action="<?php echo $pages->serverURL?>?<?php echo $pages->querystring?>" method="post">
 
                     <table class="table table-sm mt-1 list-links" id="mail-list-table">
@@ -41,6 +41,17 @@
                         </tr>
                         </thead>
                         <?php $previousConversationId = 0; foreach ($items as $item) : ?>
+                            <?php
+                                if ($maskVisitorEmail) {
+                                    $maskParams = [
+                                        'dep_id' => $item->dep_id,
+                                        'type' => $item->response_type == erLhcoreClassModelMailconvMessage::RESPONSE_INTERNAL
+                                            ? \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_OPERATOR_EMAIL
+                                            : \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_EMAIL
+                                    ];
+                                    $item->subject = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::maskMessage($item->subject, $maskParams);
+                                }
+                            ?>
                             <tr <?php if ($previousConversationId != $item->conversation_id) : ?>data-chat-id="<?php echo $item->conversation_id?>" id="chat-row-tr-<?php echo $item->conversation_id?>"<?php endif;?> class="<?php if ($previousConversationId == $item->conversation_id) : ?>ignore-row<?php endif;?> chat-row-tr <?php if ($previousConversationId == $item->conversation_id) : ?>bg-light conversation-id-<?php echo $item->conversation_id?><?php endif;?>" <?php if ($previousConversationId == $item->conversation_id) : ?>style="display: none" <?php endif;?>>
                                 <td><input class="mb-0" title="<?php echo $item->id?>" type="checkbox" name="ConversationID[]" value="<?php echo $item->conversation_id?>" /></td>
                                 <td ng-non-bindable title="<?php echo $item->id?>" class="<?php if ($previousConversationId == $item->conversation_id) : ?>pl-4<?php endif;?>">
@@ -99,7 +110,18 @@
                                 <td ng-non-bindable>
                                     <?php if (isset($item->meta_data['highlight'])) : ?>
                                         <a class="abbr-list-general action-image preview-list preview-item-<?php echo $item->conversation_id?>" data-keyword="<?php echo htmlspecialchars($input->keyword)?>" href="#!#es-highlight-mail-<?php echo $item->id?>" onclick="lhc.previewMail(<?php echo $item->conversation_id?>,this);">
-                                            <?php foreach ($item->meta_data['highlight'] as $field => $fields) : $highlightText = "➤".erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n➤",$fields)))); ?>
+                                        <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
+                                            $fieldMaskParams = null;
+                                            if ($maskVisitorEmail) {
+                                                $fieldMaskParams = $maskParams;
+                                                if ($field == 'caption_op' || $field == 'caption_ocr_op') {
+                                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_OPERATOR_EMAIL;
+                                                } elseif ($field == 'caption_user' || $field == 'caption_ocr_user') {
+                                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_EMAIL;
+                                                }
+                                            }
+                                            $highlightText = erLhcoreClassElasticSearchView::renderHighlight($fields, $fieldMaskParams);
+                                        ?>
                                                 <div>
                                                     <?php if ($field == 'subject') : ?>
                                                         <i class="fw-bold"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','Subject');?>:</i>

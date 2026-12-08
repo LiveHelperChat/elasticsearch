@@ -15,14 +15,16 @@
 
 <ul class="nav nav-pills" role="tablist" data-remember="true">
 	<li role="presentation" class="nav-item"><a class="nav-link<?php if ($tab == '' || $tab == 'chats') : ?> active<?php endif;?>" href="#chats" aria-controls="chats" role="tab" data-bs-toggle="tab"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Chats');?></a></li>
+	<?php if (isset($can_list_msg) && $can_list_msg === true) : ?>
 	<li role="presentation" class="nav-item"><a class="non-focus nav-link<?php if ($tab == 'messages') : ?> active<?php endif;?>" href="#messages" aria-controls="messages" role="tab" data-bs-toggle="tab" ><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('user/account','Messages');?></a></li>
+	<?php endif; ?>
 </ul>
 
 <div class="tab-content ps-2">
 	<div role="tabpanel" class="tab-pane <?php if ($tab == '' || $tab == 'chats') : ?>active<?php endif;?>" id="chats">
 		<?php include(erLhcoreClassDesign::designtpl('elasticsearch/parts/filter.tpl.php')); ?>
 	   	<?php if ($tab == 'chats') : ?>
-            <?php if (isset($pages) && $pages->items_total > 0): ?>
+            <?php if (isset($pages) && $pages->items_total > 0): $maskVisitorChat = (int)erLhcoreClassModelChatConfig::fetch('guardrails_enabled')->current_value == 1 && !erLhcoreClassUser::instance()->hasAccessTo('lhchat', 'see_sensitive_information'); ?>
             	<table class="table table-sm mt-1 list-links" id="chat-list-table">
             		<thead>
             			<tr>
@@ -78,7 +80,10 @@
                                 <?php if (isset($item->meta_data['highlight'])) : ?>
                                 <a class="abbr-list-general action-image preview-list preview-item-<?php echo $item->chat_id?>" data-keyword="<?php echo htmlspecialchars($input->keyword)?>" href="#!#es-highlight-chat-<?php echo $item->chat_id?>" onclick="<?php if ($chatArchivePreview == true) : ?>lhc.previewChatArchive(<?php echo $itemsArchive[$item->chat_id]['archive_id']?>,<?php echo $item->chat_id?>,this)<?php else : ?>lhc.previewChat(<?php echo $item->chat_id?>,this)<?php endif;?>">
                                     <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
-                                        $highlightText = "➤" . erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n➤", $fields )))); ?>
+                                        $fieldMaskParams = ($maskVisitorChat && !in_array($field, array('msg_system', 'msg_bot', 'msg_operator', 'caption_op', 'caption_ocr_op')))
+                                            ? array('dep_id' => $item->dep_id, 'type' => \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_TO_OPERATOR)
+                                            : null;
+                                        $highlightText = erLhcoreClassElasticSearchView::renderHighlight($fields, $fieldMaskParams); ?>
                                         <div>
                                             <?php if ($field == 'msg_system') : ?>
                                                 <i class="fw-bold">System:</i>
@@ -152,6 +157,7 @@
             <?php endif; ?>
         <?php endif; ?>
     </div>
+    <?php if (isset($can_list_msg) && $can_list_msg === true) : ?>
     <div role="tabpanel" class="tab-pane <?php if ($tab == 'messages') : ?>active<?php endif;?>" id="messages">
         <?php include(erLhcoreClassDesign::designtpl('elasticsearch/parts/filter_msg.tpl.php')); ?>
         
@@ -193,6 +199,7 @@
         
         
     </div>
+    <?php endif; ?>
 </div>
 
 </div>

@@ -27,7 +27,18 @@
             <th width="1%"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('elasticsearch/admin','Time')?></th>
         </tr>
         </thead>
-        <?php $previousConversationId = 0; foreach ($items as $item) : ?>
+        <?php $maskVisitorEmail = (int)erLhcoreClassModelChatConfig::fetch('guardrails_enabled')->current_value == 1 && !erLhcoreClassUser::instance()->hasAccessTo('lhmailconv', 'see_sensitive_information'); $previousConversationId = 0; foreach ($items as $item) : ?>
+            <?php
+                if ($maskVisitorEmail) {
+                    $maskParams = [
+                        'dep_id' => $item->dep_id,
+                        'type' => $item->response_type == erLhcoreClassModelMailconvMessage::RESPONSE_INTERNAL
+                            ? \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_OPERATOR_EMAIL
+                            : \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_EMAIL
+                    ];
+                    $item->subject = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::maskMessage($item->subject, $maskParams);
+                }
+            ?>
             <tr class="<?php if ($previousConversationId == $item->conversation_id) : ?>bg-light conversation-id-<?php echo $item->conversation_id?><?php endif;?>" <?php if ($previousConversationId == $item->conversation_id) : ?>style="display: none" <?php endif;?>>
             <td title="<?php echo $item->id?>">
 
@@ -86,7 +97,16 @@
                 <?php if (isset($item->meta_data['highlight'])) : ?>
                     <div class="abbr-list-general">
                         <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
-                            $highlightText = erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n",$fields)))); ?>
+                            $fieldMaskParams = null;
+                            if ($maskVisitorEmail) {
+                                $fieldMaskParams = $maskParams;
+                                if ($field == 'caption_op' || $field == 'caption_ocr_op') {
+                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_OPERATOR_EMAIL;
+                                } elseif ($field == 'caption_user' || $field == 'caption_ocr_user') {
+                                    $fieldMaskParams['type'] = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::MSG_TYPE_VISITOR_EMAIL;
+                                }
+                            }
+                            $highlightText = erLhcoreClassElasticSearchView::renderHighlight($fields, $fieldMaskParams, "\n", ""); ?>
                             <div>
                                 <?php if ($field == 'subject') : ?>
                                     <i><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('module/mailconvconv','Subject');?>:</i>

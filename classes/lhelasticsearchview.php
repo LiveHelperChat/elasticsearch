@@ -508,4 +508,27 @@ class erLhcoreClassElasticSearchView
         }
     }
 
+    public static function renderHighlight($fields, $maskParams = null, $separator = "\n➤", $prefix = "➤")
+    {
+        if ($maskParams !== null) {
+            $maskedFragments = [];
+            foreach ($fields as $fragment) {
+                $plainFragment = str_replace(array('<em>', '</em>'), '', $fragment);
+                $maskedPlain = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::maskMessage($plainFragment, $maskParams);
+                if ($maskedPlain !== $plainFragment) {
+                    $markedFragment = str_replace(array('<em>', '</em>'), array('[mark]', '[/mark]'), $fragment);
+                    $maskedMarked = \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::maskMessage($markedFragment, $maskParams);
+                    $maskedFragments[] = (str_replace(array('[mark]', '[/mark]'), '', $maskedMarked) === $maskedPlain)
+                        ? $maskedMarked
+                        : $maskedPlain;
+                } else {
+                    $maskedFragments[] = str_replace(array('<em>', '</em>'), array('[mark]', '[/mark]'), $fragment);
+                }
+            }
+            return $prefix . \LiveHelperChat\Models\LHCAbstract\ChatMessagesGhosting::maskHtml(erLhcoreClassBBCode::make_clickable(htmlspecialchars(implode($separator, $maskedFragments))));
+        }
+
+        return $prefix . erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>', '</em>'), array('[mark]', '[/mark]'), implode($separator, $fields))));
+    }
+
 }
