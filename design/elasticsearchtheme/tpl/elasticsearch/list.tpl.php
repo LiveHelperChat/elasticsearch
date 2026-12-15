@@ -51,7 +51,7 @@
 
                             <?php foreach ($chat->aicons as $aicon) : ?>
                                 <?php if (isset($aicon['i']) && strpos($aicon['i'],'/') !== false) : ?>
-                                    <img class="me-1" title="<?php isset($aicon['t']) ? print htmlspecialchars($aicon['t']) : htmlspecialchars($aicon['i'])?>" src="<?php echo $aicon['i'];?>" />
+                                    <img class="me-1" title="<?php isset($aicon['t']) ? print htmlspecialchars($aicon['t']) : htmlspecialchars($aicon['i'])?>" src="<?php echo htmlspecialchars(is_array($aicon) ? (string)$aicon['i'] : (string)$aicon);?>" />
                                 <?php else : ?>
                                     <i class="material-icons" style="color: <?php isset($aicon['c']) ? print htmlspecialchars($aicon['c']) : print '#6c757d'?>" title="<?php isset($aicon['t']) ? print htmlspecialchars($aicon['t']) : htmlspecialchars($aicon['i'])?>"><?php isset($aicon['i']) ? print htmlspecialchars($aicon['i']) : htmlspecialchars(is_string($aicon) ? $aicon : json_encode($aicon))?></i>
                                 <?php endif; ?>

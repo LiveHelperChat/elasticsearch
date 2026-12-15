@@ -19,7 +19,7 @@
 		        <td><?php echo $item->time_front?></td>
 		        <td><?php echo $item->itime_front?></td>
 		        <td><?php echo $item->dep_id?></td>
-		        <td><?php echo $item->status?></td>
+		        <td><?php echo htmlspecialchars((string)$item->status)?></td>
 		        <td><?php echo htmlspecialchars($item->meta_data['index'])?></td>
                 <?php if (erLhcoreClassUser::instance()->hasAccessTo('lhelasticsearch','configure')) : ?>
 		        <td>

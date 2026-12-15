@@ -16,7 +16,7 @@
 			
 				<?php if ($status['error'] == true) : ?>
 					<?php $hasError = true; ?>		
-					<div class="alert alert-danger"><?php echo $status['status']?></div>
+					<div class="alert alert-danger"><?php echo htmlspecialchars((string)$status['status'])?></div>
 				<?php endif; ?>		
 		
 			<?php endforeach; endforeach; ?>

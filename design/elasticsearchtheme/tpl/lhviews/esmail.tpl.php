@@ -47,7 +47,7 @@
                 <?php endif; ?>
 
                 <?php if ($item->lang != '') : ?>
-                    <img src="<?php echo erLhcoreClassDesign::design('images/flags');?>/<?php echo $item->lang?>.png" alt="<?php echo htmlspecialchars($item->lang)?>" title="<?php echo htmlspecialchars($item->lang)?>" />
+                    <img src="<?php echo erLhcoreClassDesign::design('images/flags');?>/<?php echo htmlspecialchars(rawurlencode((string)$item->lang))?>.png" alt="<?php echo htmlspecialchars($item->lang)?>" title="<?php echo htmlspecialchars($item->lang)?>" />
                 <?php endif; ?>
 
                 <?php if ($item->has_many_messages && ($previousConversationId == 0 || $previousConversationId != $item->conversation_id)) : ?>
@@ -127,7 +127,7 @@
 
             </td>
             <td ng-non-bindable>
-                <?php echo $item->priority?>
+                <?php echo (int)$item->priority?>
             </td>
             <td ng-non-bindable nowrap="">
                 <?php echo htmlspecialchars($item->conv_user instanceof erLhcoreClassModelUser ? (string)$item->conv_user : ($item->conv_user_id > 0 ? $item->conv_user_id : ''))?>
