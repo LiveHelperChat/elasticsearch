@@ -84,6 +84,16 @@ if (trim((string)$filterParams['input_form']->ip) != '') {
     }
 }
 
+// Visitor ID (vid) filter
+if (trim((string)$filterParams['input_form']->vid) != '') {
+    $sparams['body']['query']['bool']['must'][]['term']['vid'] = trim((string)$filterParams['input_form']->vid);
+}
+
+// Online visitor ID filter
+if (is_numeric($filterParams['input_form']->ov_id) && (int)$filterParams['input_form']->ov_id > 0) {
+    $sparams['body']['query']['bool']['must'][]['term']['id'] = (int)$filterParams['input_form']->ov_id;
+}
+
 // Department filter
 if (isset($filterParams['input']->department_ids) && is_array($filterParams['input']->department_ids) && !empty($filterParams['input']->department_ids)) {
     erLhcoreClassChat::validateFilterIn($filterParams['input']->department_ids);

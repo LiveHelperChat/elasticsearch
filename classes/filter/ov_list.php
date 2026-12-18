@@ -50,6 +50,30 @@ $fieldsSearch['ip'] = array (
     )
 );
 
+$fieldsSearch['vid'] = array (
+    'type' => 'text',
+    'trans' => 'Visitor ID',
+    'required' => false,
+    'valid_if_filled' => false,
+    'filter_type' => 'none',
+    'filter_table_field' => 'vid',
+    'validation_definition' => new ezcInputFormDefinitionElement (
+        ezcInputFormDefinitionElement::OPTIONAL, 'unsafe_raw'
+    )
+);
+
+$fieldsSearch['ov_id'] = array (
+    'type' => 'text',
+    'trans' => 'Online visitor ID',
+    'required' => false,
+    'valid_if_filled' => false,
+    'filter_type' => 'none',
+    'filter_table_field' => 'ov_id',
+    'validation_definition' => new ezcInputFormDefinitionElement (
+        ezcInputFormDefinitionElement::OPTIONAL, 'int', array( 'min_range' => 1)
+    )
+);
+
 $fieldsSearch['search_in'] = array (
     'type' => 'text',
     'trans' => 'Search in',

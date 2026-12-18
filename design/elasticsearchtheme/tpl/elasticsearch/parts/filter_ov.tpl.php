@@ -50,6 +50,23 @@
                 <input type="text" class="form-control form-control-sm" name="ip" placeholder="E.g 192.168.1.1" value="<?php echo htmlspecialchars((string)$input->ip)?>" />
             </div>
         </div>
+
+        <div class="col-md-3">
+            <div class="row">
+                <div class="col-md-7">
+                    <div class="form-group">
+                        <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','Visitor ID');?> (vid)</label>
+                        <input type="text" class="form-control form-control-sm" name="vid" placeholder="vid" value="<?php echo htmlspecialchars((string)$input->vid)?>" />
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists/search_panel','ID');?></label>
+                        <input type="number" min="1" class="form-control form-control-sm" name="ov_id" placeholder="ID" value="<?php echo htmlspecialchars((string)$input->ov_id)?>" />
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="row">
         <div class="col-md-3">
