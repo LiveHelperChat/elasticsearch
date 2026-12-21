@@ -97,7 +97,7 @@ $ViewList['listmail'] = array(
 
 $ViewList['raw'] = array(
     'params' => array('index','id'),
-    'functions' => array('use')
+    'functions' => array('configure')
 );
 
 $ViewList['listov'] = array(
@@ -117,7 +117,7 @@ $ViewList['listlog'] = array(
 
 $ViewList['rawov'] = array(
     'params' => array('index','id'),
-    'functions' => array('use')
+    'functions' => array('configure')
 );
 
 $ViewList['rawlog'] = array(
@@ -127,7 +127,7 @@ $ViewList['rawlog'] = array(
 
 $ViewList['rawmail'] = array(
     'params' => array('index','id'),
-    'functions' => array('use')
+    'functions' => array('configure')
 );
 
 $ViewList['log'] = array(

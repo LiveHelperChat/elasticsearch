@@ -35,7 +35,7 @@
                 <td class="text-nowrap">
                     <?php if ($item->chat_id > 0) : ?>
                         <a href="#" onclick="lhc.previewChat(<?php echo (int)$item->chat_id?>)" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/lists','Preview');?>"><i class="material-icons">info_outline</i></a>
-                        <a href="#" onclick="lhinst.startChatNewWindow('<?php echo (int)$item->chat_id?>','<?php echo erLhcoreClassDesign::shrt($item->nick,10,'...',30,ENT_QUOTES);?>')" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/pendingchats','Open in a new window');?>"><?php echo (int)$item->chat_id?></a>
+                        <a href="#" data-title="<?php echo erLhcoreClassDesign::shrt($item->nick,10,'...',30,ENT_QUOTES);?>" onclick="lhinst.startChatNewWindow('<?php echo (int)$item->chat_id?>',$(this).attr('data-title'))" title="<?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('chat/pendingchats','Open in a new window');?>"><?php echo (int)$item->chat_id?></a>
                     <?php else : ?>
                         -
                     <?php endif; ?>

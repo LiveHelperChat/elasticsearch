@@ -9,11 +9,31 @@ if (isset($dataOptions['disable_es']) && $dataOptions['disable_es'] == 1) {
 }
 
 if (!empty($Params['user_parameters_unordered']['type']) && $Params['user_parameters_unordered']['type'] == 'ou') {
-    $online_user = erLhcoreClassModelChatOnlineUser::fetch($Params['user_parameters']['chat_id']);
+    $online_user = erLhcoreClassModelChatOnlineUser::fetch((int)$Params['user_parameters']['chat_id']);
+
+    if (!($online_user instanceof erLhcoreClassModelChatOnlineUser)) {
+        echo json_encode(array('result' => ''));
+        exit;
+    }
+
+    // Same check as chat/getonlineuserinfo
+    $currentUser = erLhcoreClassUser::instance();
+    $userDepartments = erLhcoreClassUserDep::parseUserDepartmetnsForFilter($currentUser->getUserID(), $currentUser->cache_version);
+    if ($userDepartments !== true && !$currentUser->hasAccessTo('lhchat','sees_all_online_visitors') && !in_array($online_user->dep_id, $userDepartments)) {
+        echo json_encode(array('result' => ''));
+        exit;
+    }
+
     $chat = new erLhcoreClassModelChat();
     $chat->online_user_id = $online_user->id;
 } else {
-    $chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
+    $chat = erLhcoreClassModelChat::fetch((int)$Params['user_parameters']['chat_id']);
+
+    if (!($chat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($chat)) {
+        echo json_encode(array('result' => ''));
+        exit;
+    }
+
     $online_user = $chat->online_user;
 }
 

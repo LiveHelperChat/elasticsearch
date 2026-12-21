@@ -18,28 +18,36 @@ if (isset($_GET['doSearch'])) {
     $filterParams['is_search'] = false;
 }
 
+$chatId = (int)$Params['user_parameters']['chat_id'];
+
 $sparams = array();
-$sparams['body']['query']['bool']['must'][]['term']['chat_id'] = $Params['user_parameters']['chat_id'];
+$sparams['body']['query']['bool']['must'][]['term']['chat_id'] = $chatId;
 
 $append = erLhcoreClassSearchHandler::getURLAppendFromInput($filterParams['input_form']);
 
 // Set date range for archive
-$itemsArchive[$Params['user_parameters']['chat_id']] = array();
+$itemsArchive[$chatId] = array();
 
 erLhcoreClassChatArcive::setArchiveAttribute($itemsArchive);
 
-if (isset($itemsArchive[$Params['user_parameters']['chat_id']]) && $itemsArchive[$Params['user_parameters']['chat_id']]['archive'] == true){
-    $archive = erLhcoreClassModelChatArchiveRange::fetch($itemsArchive[$Params['user_parameters']['chat_id']]['archive_id']);
+if (isset($itemsArchive[$chatId]) && $itemsArchive[$chatId]['archive'] == true){
+    $archive = erLhcoreClassModelChatArchiveRange::fetch($itemsArchive[$chatId]['archive_id']);
     $archive->setTables();
-    $chat = erLhcoreClassModelChatArchive::fetch($Params['user_parameters']['chat_id']);
-    $dateFilter['gte'] = $chat->time;
+    $chat = erLhcoreClassModelChatArchive::fetch($chatId);
 } else {
-    $chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
-    $dateFilter['gte'] = $chat->time;
+    $chat = erLhcoreClassModelChat::fetch($chatId);
 }
 
+if (!is_object($chat) || !erLhcoreClassChat::hasAccessToRead($chat)) {
+    $tpl = erLhcoreClassTemplate::getInstance('lhchat/errors/adminchatnopermission.tpl.php');
+    $Result['content'] = $tpl->fetch();
+    return;
+}
+
+$dateFilter['gte'] = $chat->time;
+
 $pages = new lhPaginator();
-$pages->serverURL = erLhcoreClassDesign::baseurl('elasticsearch/listmsg') .'/' . $Params['user_parameters']['chat_id']  . $append;
+$pages->serverURL = erLhcoreClassDesign::baseurl('elasticsearch/listmsg') .'/' . $chatId . $append;
 $pages->items_total = erLhcoreClassModelESMsg::getCount($sparams, array('date_index' => $dateFilter));
 $pages->setItemsPerPage(30);
 $pages->paginate();

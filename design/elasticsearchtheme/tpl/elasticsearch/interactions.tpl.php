@@ -55,7 +55,7 @@
                                 <?php elseif ($item instanceof erLhcoreClassModelESMail) : ?>
                                     <a href="#!#Fchat-id-<?php echo $item->conversation_id?>" onclick="lhc.previewMail(<?php echo $item->conversation_id?>);" class="material-icons">info_outline</a>
                                     <a class="action-image material-icons" data-title="<?php echo htmlspecialchars($item->subject)?>" onclick="lhinst.startMailNewWindow(<?php echo $item->conversation_id?>,$(this).attr('data-title'))" >open_in_new</a>
-                                    <a class="user-select-none" ng-click='lhc.startMailChat(<?php echo $item->conversation_id?>,<?php echo json_encode($item->subject_front,JSON_HEX_APOS)?>)' href="#!#chat-id-mc<?php echo $item->conversation_id?>"><span class="material-icons">email</span><?php echo $item->conversation_id?> <?php echo erLhcoreClassDesign::shrt($item->subject,50)?></a>
+                                    <a class="user-select-none" data-title="<?php echo htmlspecialchars(mb_substr((string)$item->subject_front, 0, 10), ENT_QUOTES)?>" onclick="lhinst.startMailChat(<?php echo (int)$item->conversation_id?>,$('#tabs'),$(this).attr('data-title'))" href="#!#chat-id-mc<?php echo (int)$item->conversation_id?>"><span class="material-icons">email</span><?php echo $item->conversation_id?> <?php echo erLhcoreClassDesign::shrt($item->subject,50)?></a>
                                 <?php else : ?>
                                     <?php include(erLhcoreClassDesign::designtpl('elasticsearch/parts/interactions_type_multiinclude.tpl.php')); ?>
                                 <?php endif ?>

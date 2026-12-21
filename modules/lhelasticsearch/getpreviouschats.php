@@ -8,7 +8,12 @@ if (isset($dataOptions['disable_es']) && $dataOptions['disable_es'] == 1) {
     exit;
 }
 
-$chat = erLhcoreClassModelChat::fetch($Params['user_parameters']['chat_id']);
+$chat = erLhcoreClassModelChat::fetch((int)$Params['user_parameters']['chat_id']);
+
+if (!($chat instanceof erLhcoreClassModelChat) || !erLhcoreClassChat::hasAccessToRead($chat)) {
+    echo json_encode(array('result' => ''));
+    exit;
+}
 
 $tpl = erLhcoreClassTemplate::getInstance('elasticsearch/getpreviouschats.tpl.php');
 
