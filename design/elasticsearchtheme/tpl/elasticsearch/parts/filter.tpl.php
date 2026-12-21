@@ -794,7 +794,7 @@
 
         <?php if (isset($pages) && erLhcoreClassUser::instance()->hasAccessTo('lhviews','use')) : ?>
             <?php if ($input->view > 0) : ?>
-                <input type="hidden" name="view" value="<?php echo $input->view?>" />
+                <input type="hidden" name="view" value="<?php echo (int)$input->view?>" />
             <?php endif; ?>
 
             <button type="button" onclick="return lhc.revealModal({'title' : 'Export', 'height':350, backdrop:true, 'url':'<?php echo $pages->serverURL?>/(export)/2?<?php echo $pages->querystring?>'})" class="btn btn-outline-secondary btn-sm">
