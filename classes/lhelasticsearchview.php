@@ -194,12 +194,12 @@ class erLhcoreClassElasticSearchView
 
             if ((isset($params['rest_api']) && !erLhcoreClassRestAPIHandler::hasAccessTo($module,'list_all_'.$scope)) || (!isset($params['rest_api']) && !erLhcoreClassRole::hasAccessTo($userId, $module, 'list_all_'.$scope))) {
 
-                if ((isset($params['rest_api']) && !erLhcoreClassRestAPIHandler::hasAccessTo($module,'list_my_'.$scope)) || (!isset($params['rest_api']) && erLhcoreClassRole::hasAccessTo($userId, $module, 'list_my_'.$scope))) {
+                if ((isset($params['rest_api']) && erLhcoreClassRestAPIHandler::hasAccessTo($module,'list_my_'.$scope)) || (!isset($params['rest_api']) && erLhcoreClassRole::hasAccessTo($userId, $module, 'list_my_'.$scope))) {
 
                     // User can only see their own records
                     $sparams['body']['query']['bool']['must'][]['term'][$userIdField] = (int)$currentUserId;
 
-                    if ((isset($params['rest_api']) && !erLhcoreClassRestAPIHandler::hasAccessTo($module,'list_pending_'.$scope)) || (!isset($params['rest_api']) && erLhcoreClassRole::hasAccessTo($userId, $module, 'list_pending_'.$scope))) {
+                    if ((isset($params['rest_api']) && erLhcoreClassRestAPIHandler::hasAccessTo($module,'list_pending_'.$scope)) || (!isset($params['rest_api']) && erLhcoreClassRole::hasAccessTo($userId, $module, 'list_pending_'.$scope))) {
                         // User can see their own records OR pending records (user_id = 0 AND status = 0)
                         // Remove the previous term filter and add a bool should query
                         array_pop($sparams['body']['query']['bool']['must']);
