@@ -54,7 +54,7 @@
                     <?php if (isset($item->meta_data['highlight']) && is_array($item->meta_data['highlight'])) : ?>
                     <div class="abbr-list-general">
                         <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
-                            $highlightText = "➤" . erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n➤", $fields)))); ?>
+                            $highlightText = "➤" . erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n➤", $fields))), array('sender' => 0)); ?>
                             <div>
                                 <?php if ($field == 'current_page') : ?>
                                     <i class="fw-bold"><?php echo erTranslationClassLhTranslation::getInstance()->getTranslation('elasticsearch/admin','Current Page')?>:</i>

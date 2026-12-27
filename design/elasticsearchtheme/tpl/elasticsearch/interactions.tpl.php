@@ -68,7 +68,7 @@
                                 <?php if (isset($item->meta_data['highlight']) && !(($item instanceof erLhcoreClassModelESMail && $maskVisitorEmail) || ($item instanceof erLhcoreClassModelESChat && $maskVisitorChat))) : ?>
                                     <div class="abbr-list-general action-image">
                                         <?php foreach ($item->meta_data['highlight'] as $field => $fields) :
-                                            $highlightText = erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n",$fields)))); ?>
+                                            $highlightText = erLhcoreClassBBCode::make_clickable(htmlspecialchars(str_replace(array('<em>','</em>'),array('[mark]','[/mark]'),implode("\n",$fields))), array('sender' => 0)); ?>
                                             <div>
                                                 <?php if ($field == 'msg_system') : ?>
                                                     <i>System:</i>
